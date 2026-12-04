@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+  </defs>
+
+  <rect width="1120" height="680" fill="#f8fafc" />
+
+  <!-- Title -->
+  <text x="560" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">
+    BizAssist AI — System Architecture &amp; Data Flow
+  </text>
+  <text x="560" y="60" text-anchor="middle" font-size="13" fill="#475569">
+    React (Vercel) + FastAPI (Render) + Google Gemini API + PostgreSQL (Supabase) + Lead Automation Engine
+  </text>
+
+  <!-- Frontend Column -->
+  <rect x="40" y="95" width="270" height="540" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <rect x="40" y="95" width="270" height="44" rx="14" fill="#0f172a" />
+  <text x="175" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Frontend (React + Vite + Vercel)</text>
+
+  <rect x="62" y="160" width="226" height="120" rx="10" fill="#eff6ff" stroke="#bfdbfe" />
+  <text x="175" y="185" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Public Business Website</text>
+  <text x="175" y="206" text-anchor="middle" font-size="11" fill="#334155">Services, Courses, Pricing, FAQ</text>
+  <text x="175" y="224" text-anchor="middle" font-size="11" fill="#334155">Dynamic Business Settings</text>
+  <text x="175" y="242" text-anchor="middle" font-size="11" fill="#334155">Website Lead Capture Form</text>
+  <text x="175" y="260" text-anchor="middle" font-size="10" fill="#2563eb">(Consent + Idempotency Key)</text>
+
+  <rect x="62" y="305" width="226" height="130" rx="10" fill="#eff6ff" stroke="#bfdbfe" />
+  <text x="175" y="330" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Floating AI Chatbot Widget</text>
+  <text x="175" y="352" text-anchor="middle" font-size="11" fill="#334155">English, Hindi &amp; Hinglish</text>
+  <text x="175" y="370" text-anchor="middle" font-size="11" fill="#334155">Session UUID + Session Token</text>
+  <text x="175" y="388" text-anchor="middle" font-size="11" fill="#334155">Suggested Questions</text>
+  <text x="175" y="406" text-anchor="middle" font-size="11" fill="#334155">Inline Lead Form on Intent</text>
+  <text x="175" y="424" text-anchor="middle" font-size="10" fill="#2563eb">(Desktop Drawer + Mobile Fullscreen)</text>
+
+  <rect x="62" y="460" width="226" height="150" rx="10" fill="#f1f5f9" stroke="#cbd5e1" />
+  <text x="175" y="485" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Admin Dashboard Console</text>
+  <text x="175" y="507" text-anchor="middle" font-size="11" fill="#334155">JWT-Protected Routes</text>
+  <text x="175" y="525" text-anchor="middle" font-size="11" fill="#334155">KPIs &amp; Recharts Analytics</text>
+  <text x="175" y="543" text-anchor="middle" font-size="11" fill="#334155">Lead Management + CSV Export</text>
+  <text x="175" y="561" text-anchor="middle" font-size="11" fill="#334155">Conversations &amp; Task Tracker</text>
+  <text x="175" y="579" text-anchor="middle" font-size="11" fill="#334155">Knowledge Base &amp; Settings CRUD</text>
+
+  <!-- Backend Column -->
+  <rect x="390" y="95" width="340" height="540" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <rect x="390" y="95" width="340" height="44" rx="14" fill="#1e3a8a" />
+  <text x="560" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Backend API (FastAPI + Render)</text>
+
+  <rect x="414" y="158" width="292" height="75" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="560" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Security, Rate Limit &amp; Validation Layer</text>
+  <text x="560" y="199" text-anchor="middle" font-size="11" fill="#475569">CORS Allowlist • Pydantic Schemas • JWT (HS256)</text>
+  <text x="560" y="216" text-anchor="middle" font-size="11" fill="#475569">Sliding-Window Rate Limiter • Input Sanitization</text>
+
+  <rect x="414" y="252" width="292" height="110" rx="10" fill="#eff6ff" stroke="#93c5fd" />
+  <text x="560" y="274" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">AI &amp; Knowledge Retrieval Service</text>
+  <text x="560" y="294" text-anchor="middle" font-size="11" fill="#334155">1. Keyword &amp; Tag KB Scoring (Active Entries)</text>
+  <text x="560" y="312" text-anchor="middle" font-size="11" fill="#334155">2. Bounded History (Last 10 Messages)</text>
+  <text x="560" y="330" text-anchor="middle" font-size="11" fill="#334155">3. Hardened System Prompt + JSON Schema</text>
+  <text x="560" y="348" text-anchor="middle" font-size="11" fill="#334155">4. Explicit Error Handling on Missing Key / Quota</text>
+
+  <rect x="414" y="382" width="292" height="125" rx="10" fill="#ecfdf5" stroke="#6ee7b7" />
+  <text x="560" y="404" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Lead Capture &amp; Automation Engine</text>
+  <text x="560" y="424" text-anchor="middle" font-size="11" fill="#334155">Atomic DB Transaction:</text>
+  <text x="560" y="442" text-anchor="middle" font-size="11" fill="#334155">• Save Lead (Consent + Idempotency Check)</text>
+  <text x="560" y="460" text-anchor="middle" font-size="11" fill="#334155">• Create 24h Follow-Up Task (1 per Lead)</text>
+  <text x="560" y="478" text-anchor="middle" font-size="11" fill="#334155">• Record Primary Automation Audit Log</text>
+  <text x="560" y="496" text-anchor="middle" font-size="10" fill="#047857">+ Isolated Secondary SMTP Email Dispatch</text>
+
+  <rect x="414" y="526" width="292" height="88" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="560" y="548" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Admin REST Routers &amp; Analytics</text>
+  <text x="560" y="567" text-anchor="middle" font-size="11" fill="#475569">/api/admin/dashboard/overview • /leads (+CSV)</text>
+  <text x="560" y="585" text-anchor="middle" font-size="11" fill="#475569">/conversations • /tasks • /automation-logs</text>
+  <text x="560" y="603" text-anchor="middle" font-size="11" fill="#475569">/knowledge (CRUD) • /settings</text>
+
+  <!-- External Services & Database Column -->
+  <rect x="810" y="95" width="270" height="170" rx="14" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" />
+  <rect x="810" y="95" width="270" height="40" rx="14" fill="#2563eb" />
+  <text x="945" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Google Gemini API</text>
+  <text x="945" y="160" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">google-genai SDK</text>
+  <text x="945" y="182" text-anchor="middle" font-size="11" fill="#334155">Configurable GEMINI_MODEL</text>
+  <text x="945" y="200" text-anchor="middle" font-size="11" fill="#334155">Server-side GEMINI_API_KEY</text>
+  <text x="945" y="218" text-anchor="middle" font-size="11" fill="#334155">Structured JSON Output</text>
+  <text x="945" y="236" text-anchor="middle" font-size="11" fill="#334155">(reply, intent, show_lead_form)</text>
+
+  <rect x="810" y="295" width="270" height="225" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <rect x="810" y="295" width="270" height="40" rx="14" fill="#0f172a" />
+  <text x="945" y="320" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">PostgreSQL (Supabase)</text>
+  <text x="945" y="356" text-anchor="middle" font-size="11" fill="#334155">SQLAlchemy ORM + Alembic</text>
+  <text x="945" y="380" text-anchor="middle" font-size="11" fill="#0f172a">• admins • business_settings</text>
+  <text x="945" y="400" text-anchor="middle" font-size="11" fill="#0f172a">• knowledge_base</text>
+  <text x="945" y="420" text-anchor="middle" font-size="11" fill="#0f172a">• chat_sessions • chat_messages</text>
+  <text x="945" y="440" text-anchor="middle" font-size="11" fill="#0f172a">• leads (consent + source)</text>
+  <text x="945" y="460" text-anchor="middle" font-size="11" fill="#0f172a">• follow_up_tasks</text>
+  <text x="945" y="480" text-anchor="middle" font-size="11" fill="#0f172a">• automation_logs</text>
+  <text x="945" y="504" text-anchor="middle" font-size="10" fill="#64748b">(SQLite supported for local dev &amp; tests)</text>
+
+  <rect x="810" y="545" width="270" height="90" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="945" y="574" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">SMTP Email Provider (Optional)</text>
+  <text x="945" y="596" text-anchor="middle" font-size="11" fill="#475569">Admin Lead Alert Notification</text>
+  <text x="945" y="614" text-anchor="middle" font-size="10" fill="#64748b">Logs actual Success / Failed / Skipped</text>
+
+  <!-- Arrows -->
+  <line x1="310" y1="220" x2="390" y2="220" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <line x1="310" y1="365" x2="390" y2="310" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <line x1="310" y1="535" x2="390" y2="565" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+
+  <line x1="706" y1="295" x2="810" y2="190" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <line x1="810" y1="210" x2="706" y2="315" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+  <line x1="730" y1="415" x2="810" y2="415" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="706" y1="485" x2="810" y2="585" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+</svg>
