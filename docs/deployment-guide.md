@@ -3,7 +3,7 @@
 ## 1. Prerequisites & Credentials
 
 1. **Google Gemini API Key**: Obtain from Google AI Studio (`https://aistudio.google.com/`). Use a supported Gemini Flash model in `GEMINI_MODEL` (e.g. `gemini-3.5-flash-lite`).
-2. **Supabase PostgreSQL**: Create a free Supabase project, go to **Project Settings -> Database -> Connection string (URI)**, and copy the PostgreSQL connection string (`postgresql://postgres:...@db.<ref>.supabase.co:5432/postgres` or transaction/session pooler URL).
+2. **Supabase PostgreSQL**: Create a free Supabase project, click **Connect -> Connection String -> URI**, and choose the **Session Pooler** URI (`postgresql://postgres.<ref>:[PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require`) for IPv4 compatibility with Render and Alembic migrations.
 3. **GitHub Repository**: Push `BizAssistAI/` to GitHub with `.env` excluded by `.gitignore`.
 4. **Evaluator / Demo Admin Credentials**: Configure `ADMIN_EMAIL` and `ADMIN_PASSWORD` in Render environment variables (never commit real passwords in GitHub). If sharing temporary evaluator access, send those credentials separately via secure assessment submission notes.
 
@@ -55,6 +55,11 @@ The root `render.yaml` is pre-configured for Blueprint deployment:
 5. Deploy, copy the generated `https://<your-vercel-domain>.vercel.app` URL, and ensure it matches `FRONTEND_URL` on Render (for CORS).
 
 ---
+
+- **Production Deployments Verified:**
+  - Frontend (Vercel): `https://biz-assist-ai-ten.vercel.app`
+  - Backend (Render): `https://bizassist-ai-backend-ohtx.onrender.com`
+  - Swagger Docs: `https://bizassist-ai-backend-ohtx.onrender.com/docs`
 
 ## 5. Post-Deployment Verification Checklist
 

@@ -7,6 +7,17 @@
 
 **BizAssist AI** is a full-stack, production-oriented web platform that combines a dynamic public business website, a real Google Gemini-powered multilingual chatbot (English, Hindi, Hinglish), a consent-first lead capture pipeline, an atomic Python automation engine, and a JWT-protected Admin Console.
 
+## Live Production URLs
+
+- **Public Website (Vercel):** https://biz-assist-ai-ten.vercel.app
+- **Admin Login (Vercel):** https://biz-assist-ai-ten.vercel.app/admin/login
+- **Backend API (Render):** https://bizassist-ai-backend-ohtx.onrender.com
+- **Swagger API Docs:** https://bizassist-ai-backend-ohtx.onrender.com/docs
+- **GitHub Repository:** https://github.com/Monty4305/BizAssistAI
+
+> **Note on Render Free Tier:** The backend runs on Render's Free plan and may experience a ~30–50 second cold start after inactivity.
+> **Evaluator Access:** Administrator credentials are configured strictly in Render environment variables and are never committed to GitHub. Share temporary evaluator credentials separately through secure submission notes.
+
 ## Assessment Requirement Mapping
 
 | Mandatory Requirement | Implementation in BizAssist AI |
@@ -123,6 +134,8 @@ npm run build
 - [Database Design](docs/database-design.md)
 - [REST API Documentation](docs/api-documentation.md)
 - [Deployment Guide (Supabase + Render + Vercel)](docs/deployment-guide.md)
+- [Local Verification Report](docs/local-verification-report.md)
+- [Production Verification Report](docs/production-verification-report.md)
 - [5–7 Minute Demo Video Script](docs/demo-video-script.md)
 - [Interview Preparation Q&A](docs/interview-preparation.md)
 
