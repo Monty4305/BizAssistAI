@@ -1,5 +1,7 @@
 import json
+import logging
 import re
+import time
 from typing import List, Optional
 from fastapi import HTTPException, status
 from google import genai
@@ -23,6 +25,8 @@ from app.services.knowledge_service import (
     retrieve_relevant_knowledge,
 )
 
+
+logger = logging.getLogger("bizassist.ai")
 
 MAX_HISTORY_MESSAGES = 10
 
@@ -48,10 +52,10 @@ Follow these strict operating and safety rules at all times:
    - If the requested information is unavailable in the context, clearly say so and offer human team follow-up via the enquiry/callback form.
 
 2. LANGUAGE ADAPTATION:
-   - Detect the customer's language and reply naturally in the exact same style:
-     * English input -> clear English reply.
-     * Hindi (Devanagari) input -> natural Hindi (Devanagari) reply.
-     * Hinglish / Romanized Hindi input (e.g. "Mujhe Python course join karna hai", "fees kitni hai?") -> reply in natural Hinglish (Roman script), NOT pure English.
+   - Strictly match the language and script of the customer's LATEST message:
+     * Standard English input -> reply in clear English ONLY.
+     * Devanagari Hindi input (e.g. "कोर्स की फीस क्या है?") -> reply in natural Devanagari Hindi.
+     * Romanized Hindi / Hinglish input (e.g. "Mujhe Python course join karna hai", "fees kitni hai?") -> reply in natural Romanized Hinglish.
    - Keep replies concise, polite, accurate, and easy to read.
 
 3. LEAD CAPTURE & INTENT DETECTION:
@@ -162,63 +166,80 @@ def call_gemini_assistant(
         http_options=types.HttpOptions(timeout=settings.GEMINI_TIMEOUT_SECONDS * 1000),
     )
 
-    try:
-        client = genai.Client(api_key=api_key)
-        response = client.models.generate_content(
-            model=model_name,
-            contents=contents,
-            config=config,
-        )
-    except genai_errors.APIError as exc:
-        err_code = getattr(exc, "code", None)
-        err_text = str(exc)
-        if err_code == 429 or "RESOURCE_EXHAUSTED" in err_text or "quota" in err_text.lower():
+    client = genai.Client(api_key=api_key)
+    max_attempts = 2
+    response = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=config,
+            )
+            break
+        except genai_errors.APIError as exc:
+            err_code = getattr(exc, "code", None)
+            err_text = str(exc)
+            logger.warning("Gemini APIError attempt=%s code=%s", attempt, err_code)
+            if err_code in (500, 503) and attempt < max_attempts:
+                time.sleep(0.8)
+                continue
+            if err_code == 429 or "RESOURCE_EXHAUSTED" in err_text or "quota" in err_text.lower():
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail={
+                        "code": "AI_QUOTA_EXCEEDED",
+                        "message": "The AI service has reached its rate or quota limit. Please try again shortly or submit the enquiry form.",
+                    },
+                ) from exc
+            if err_code in (401, 403) or "API_KEY_INVALID" in err_text:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail={
+                        "code": "AI_INVALID_CREDENTIALS",
+                        "message": "The configured Gemini API key was rejected by the AI provider. Please verify GEMINI_API_KEY.",
+                    },
+                ) from exc
+            if err_code == 503 or "UNAVAILABLE" in err_text:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail={
+                        "code": "AI_TEMPORARILY_UNAVAILABLE",
+                        "message": "The AI service is temporarily experiencing high demand. Please retry in a few seconds or submit the enquiry form.",
+                    },
+                ) from exc
             raise HTTPException(
-                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                status_code=status.HTTP_502_BAD_GATEWAY,
                 detail={
-                    "code": "AI_QUOTA_EXCEEDED",
-                    "message": "The AI service has reached its rate or quota limit. Please try again shortly or submit the enquiry form.",
+                    "code": "AI_UPSTREAM_ERROR",
+                    "message": "The AI provider returned an unexpected error. Please try again or use the enquiry form.",
                 },
             ) from exc
-        if err_code in (401, 403) or "API_KEY_INVALID" in err_text:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail={
-                    "code": "AI_INVALID_CREDENTIALS",
-                    "message": "The configured Gemini API key was rejected by the AI provider. Please verify GEMINI_API_KEY.",
-                },
-            ) from exc
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail={
-                "code": "AI_UPSTREAM_ERROR",
-                "message": "The AI provider returned an unexpected error. Please try again or use the enquiry form.",
-            },
-        ) from exc
-    except TimeoutError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail={
-                "code": "AI_TIMEOUT",
-                "message": "The AI service took too long to respond. Please try again.",
-            },
-        ) from exc
-    except Exception as exc:
-        if "timeout" in str(exc).lower():
+        except TimeoutError as exc:
             raise HTTPException(
                 status_code=status.HTTP_504_GATEWAY_TIMEOUT,
                 detail={
                     "code": "AI_TIMEOUT",
-                    "message": "The AI request timed out. Please try again.",
+                    "message": "The AI service took too long to respond. Please try again.",
                 },
             ) from exc
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail={
-                "code": "AI_SERVICE_ERROR",
-                "message": "Unable to reach the AI assistant right now. Please try again or submit the enquiry form.",
-            },
-        ) from exc
+        except Exception as exc:
+            logger.warning("Gemini unexpected exception type=%s", type(exc).__name__)
+            if "timeout" in str(exc).lower():
+                raise HTTPException(
+                    status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                    detail={
+                        "code": "AI_TIMEOUT",
+                        "message": "The AI request timed out. Please try again.",
+                    },
+                ) from exc
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail={
+                    "code": "AI_SERVICE_ERROR",
+                    "message": "Unable to reach the AI assistant right now. Please try again or submit the enquiry form.",
+                },
+            ) from exc
 
     parsed_obj = getattr(response, "parsed", None)
     if isinstance(parsed_obj, StructuredAIResponse):

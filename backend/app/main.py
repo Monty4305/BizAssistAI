@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import logging
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -22,8 +23,18 @@ from app.routers import (
 from app.services.seed_service import ensure_seed_data
 
 
+logger = logging.getLogger("bizassist.startup")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    settings = get_settings()
+    logger.info(
+        "Startup config check: env=%s ai_configured=%s model=%s",
+        settings.APP_ENV,
+        bool((settings.GEMINI_API_KEY or "").strip()),
+        settings.GEMINI_MODEL,
+    )
     # Ensure schema exists in local dev / fresh deployments and seed initial demo business config.
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()

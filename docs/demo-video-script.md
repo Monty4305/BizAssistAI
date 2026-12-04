@@ -1,71 +1,92 @@
-# BizAssist AI — 5–7 Minute Demonstration Video Script & Recording Guide
+# BizAssist AI — 5–7 Minute Demonstration Video Script & Screen-by-Screen Recording Guide
 
 **Target Duration:** 6 minutes (360 seconds)  
-**Resolution:** 1920×1080 (1080p) • Browser zoom 100% • Keep sensitive `.env` files hidden.
+**Resolution:** 1920×1080 (1080p) • Browser zoom 100% • Keep `.env` files, Render/Supabase dashboards, and passwords hidden.
 
 ---
 
 ## Pre-Recording Checklist
-- Backend running (`uvicorn app.main:app --reload`) with valid `GEMINI_API_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
-- Frontend running (`npm run dev` or live Vercel URL).
-- Open tabs ready:
-  1. Public Website (`http://localhost:5173` or live URL)
-  2. Swagger API Docs (`/docs`)
-  3. Admin Dashboard (`/admin/login`)
+
+1. Wake up the Render Free-tier backend 30 seconds before recording by opening:
+   - `https://bizassist-ai-backend-ohtx.onrender.com/api/health` (confirm `{"status":"ok","database":"connected","ai_configured":true}`)
+2. Open 3 clean browser tabs in Chrome/Edge:
+   - **Tab 1:** Live Public Website — `https://biz-assist-ai-ten.vercel.app`
+   - **Tab 2:** Live Swagger API Docs — `https://bizassist-ai-backend-ohtx.onrender.com/docs`
+   - **Tab 3:** Admin Login — `https://biz-assist-ai-ten.vercel.app/admin/login` (keep password ready off-screen or in a password manager; do not type secrets visibly if screen-recording keystrokes)
+3. Open a 4th tab or IDE preview showing `docs/architecture.svg` (optional for Segment 1) and a terminal showing `pytest -v` (`11 passed`) for Segment 6.
 
 ---
 
-## Segment 1: Project Introduction & Architecture (0:00 – 0:50)
-- **Visual:** Show the Public Website landing page + briefly switch to `docs/architecture.svg`.
+## Segment 1: Project Introduction & Cloud Architecture (0:00 – 0:50)
+
+- **Screen Action:**
+  - Start on **Tab 1** (`https://biz-assist-ai-ten.vercel.app`).
+  - Briefly switch to `docs/architecture.svg` for 10 seconds, then return to Tab 1.
 - **Narration:**
-  > "Hello, I'm presenting **BizAssist AI** — an Intelligent Business Assistant and Lead Automation Platform built for the Codenixia Round-1 AI / LLM / Automation Internship Practical Assessment.  
-  > The stack uses **React, Vite, and Tailwind CSS** on the frontend, **FastAPI, SQLAlchemy, and Alembic** on the backend, **PostgreSQL (Supabase)** for persistence, and the **Google Gemini API** via the official `google-genai` SDK.  
-  > Note that the seeded business shown here — *ApexTech Academy & Solutions* — is fictional demonstration data, and all business settings and knowledge entries are dynamically editable."
+  > "Hello, and welcome to the live demonstration of **BizAssist AI** — an Intelligent Business Assistant and Lead Automation Platform built for the Codenixia Round-1 AI, LLM, and Automation Internship Practical Assessment.  
+  > The application is deployed end-to-end in the cloud: the React, TypeScript, and Tailwind CSS frontend is hosted on **Vercel**, the FastAPI backend and automation engine run on **Render**, data persists in **Supabase PostgreSQL**, and the conversational assistant is powered by the **Google Gemini API** via the official `google-genai` SDK.  
+  > Please note that the seeded business shown here — *ApexTech Academy & Solutions* — is fictional demonstration data, and every business profile field and knowledge base entry can be edited live from the Admin Console."
 
 ---
 
-## Segment 2: Public Website & Live Knowledge-Driven UI (0:50 – 1:40)
-- **Visual:** Scroll through Hero, About, Services, Courses & Fees, Benefits, FAQ accordion, and Contact Form.
+## Segment 2: Dynamic Public Website & Form Validation (0:50 – 1:40)
+
+- **Screen Action:**
+  - Slowly scroll through **Tab 1**: Top Demo Banner -> Hero -> About -> Services -> Training Courses & Fees -> Platform Benefits -> FAQ Accordion (click one FAQ item to expand it) -> Contact & Enquiry Form (`#contact`).
+  - Click **Submit Enquiry** once with empty fields to briefly show client-side validation, then highlight the form fields.
 - **Narration:**
-  > "Every section on the public site — from services and course fees to operating hours and FAQs — is fetched dynamically from the `/api/public/business-info` endpoint rather than hardcoded in React.  
-  > Let's open the floating AI chatbot widget in the bottom-right corner."
+  > "All content on this public website — services, training tracks, INR pricing, office hours, and FAQs — is dynamically fetched from PostgreSQL through `/api/public/business-info` with zero hardcoded business text.  
+  > At the bottom, visitors can submit enquiries directly through the website form, which enforces explicit contact consent and client-side as well as server-side Pydantic validation. Now let's test the live AI chatbot in the bottom-right corner."
 
 ---
 
-## Segment 3: Real Gemini AI Chatbot, Multilingual Support & Intent Detection (1:40 – 3:05)
-- **Visual:** Click **"Ask BizAssist AI"**. Click suggested question `"Tell me about Python training."` Show typing indicator and structured Gemini reply. Next, type a Hinglish question: `"Python course ki fees kya hai aur batch timings batao?"` Then type `"I want to request a callback."`
+## Segment 3: Live Gemini Chatbot, Context & Multilingual Support (1:40 – 3:05)
+
+- **Screen Action:**
+  - Scroll back up or click the floating **"Ask BizAssist AI"** button in the bottom-right corner.
+  - Click suggested question: **"Tell me about Python training."** Wait for the live Gemini response.
+  - Type follow-up: **"What is the course fee?"** (demonstrates conversation context).
+  - Type Hinglish message: **"Mujhe Python course join karna hai."** (demonstrates Hinglish language adaptation + automatic inline lead form trigger).
 - **Narration:**
-  > "When the chat opens, the backend creates an isolated session with a UUID and secret `session_token`.  
-  > Asking about Python training retrieves relevant active entries from our `knowledge_base` table and passes them with the last 10 messages to Gemini using a hardened system prompt and Pydantic structured JSON output (`reply`, `intent`, `show_lead_form`, `suggested_service`).  
-  > Notice it also responds naturally in Hinglish when asked in Hinglish, without inventing prices.  
-  > When I request a callback, the AI detects `callback_request` intent and opens the inline lead form — importantly, it never auto-creates a lead without explicit user submission and consent."
+  > "Opening the widget creates an isolated chat session backed by a UUID and a secret `session_token` stored in PostgreSQL.  
+  > When I ask about Python training, the backend scores and retrieves only active `knowledge_base` rows, combines them with the last 10 messages of conversation history, and calls Google Gemini with a hardened system prompt and Pydantic JSON schema.  
+  > Next, asking `'What is the course fee?'` uses conversation context to return the exact INR fee and installment options from our database without fabricating numbers.  
+  > Notice that when I switch to Hinglish — `'Mujhe Python course join karna hai.'` — Gemini responds naturally in Hinglish, classifies the intent, and triggers the inline lead capture form. Crucially, the AI never creates a fake lead automatically; a lead is only saved when the visitor submits the form with explicit consent."
 
 ---
 
-## Segment 4: Lead Capture & Automation Workflow Engine (3:05 – 4:10)
-- **Visual:** Fill out the inline chatbot lead form (Name, Email, Mobile, Service, Consent checkbox) -> Click **Submit Enquiry** -> Show `LD-...` reference and 24-hour follow-up timestamp.
+## Segment 4: Lead Capture & Atomic Automation Workflow (3:05 – 4:10)
+
+- **Screen Action:**
+  - Inside the chatbot inline form, enter synthetic test data (e.g., `Riya Kapoor`, `riya.kapoor.demo@example.com`, `+91 98111 22445`, check the explicit consent box), and click **Submit Enquiry**.
+  - Point cursor at the returned **`LD-...` Reference ID** and **Follow-up Scheduled** timestamp.
+  - Switch briefly to **Tab 2** (`https://bizassist-ai-backend-ohtx.onrender.com/docs`) to show the live OpenAPI/Swagger endpoints.
 - **Narration:**
-  > "Once I check explicit consent and submit, `POST /api/leads` runs an atomic database transaction:  
-  > 1. It validates inputs and checks the idempotency key to prevent duplicate submissions.  
-  > 2. It saves the lead with `source: chatbot` and consent timestamp.  
-  > 3. It automatically creates a follow-up task due 24 hours later.  
-  > 4. It records a `Success` log for *Lead Capture and Follow-up Automation*, and optionally dispatches an SMTP admin email whose actual outcome (`Success`, `Failed`, or `Skipped`) is logged separately so email failures never lose a lead."
+  > "Submitting the form sends a validated payload with `source: chatbot`, the verified chat session token, an explicit consent timestamp, and a client-generated `idempotency_key` to `POST /api/leads`.  
+  > Inside one atomic PostgreSQL transaction, the backend saves the lead, schedules a 24-hour follow-up task, and writes a `Success` audit entry for *Lead Capture and Follow-up Automation*. Optional SMTP email alerts run in an isolated secondary step and log their honest status (`Success`, `Failed`, or `Skipped`) so email issues never risk losing a lead.  
+  > Over here on Render, our FastAPI Swagger documentation is also live at `/docs`."
 
 ---
 
-## Segment 5: Admin Dashboard, Analytics & Real-Time Knowledge Update (4:10 – 5:45)
-- **Visual:** Navigate to `/admin/login` -> Sign in -> Walk through:
-  1. **Overview**: Real DB counts, Recharts trend & status charts, recent enquiries.
-  2. **Leads**: Filter, inspect lead details modal, change status from `New` to `Qualified`, show CSV export button.
-  3. **Conversations**: Click the chat session -> show full transcript + linked lead badge.
-  4. **Follow-up Tasks & Automation Logs**: Show the 24-hour task and mark it completed; show the real automation logs.
-  5. **Knowledge Base**: Edit the `Training Course Fees` entry (e.g., update a demo detail), save -> return to public chat and ask again to prove the chatbot immediately uses the updated database knowledge.
+## Segment 5: Admin Dashboard, Analytics & Live Knowledge Update (4:10 – 5:50)
+
+- **Screen Action:**
+  - Switch to **Tab 3** (`https://biz-assist-ai-ten.vercel.app/admin/login`), sign in to the Admin Console.
+  - Walk through each sidebar tab:
+    1. **Overview (`/admin`):** Point out live KPI cards and Recharts charts (14-Day Lead Trend + Status Distribution).
+    2. **Leads (`/admin/leads`):** Filter/search for the new lead -> click **Details** to show consent timestamp, linked follow-up task, and automation logs -> close modal -> change status from `New` to `Qualified` -> mention **Export CSV**.
+    3. **Conversations (`/admin/conversations`):** Click the session -> show full transcript, AI intents, and linked lead badge.
+    4. **Follow-up Tasks (`/admin/tasks`) & Automation Logs (`/admin/automation-logs`):** Show the 24-hour task and mark it completed; show the real audit logs.
+    5. **Knowledge Base (`/admin/knowledge`):** Edit `Training Course Fees & Payment Plans` (e.g., change `INR 18,000` to `INR 19,500`), save -> return to **Tab 1**, reset chat, and ask **"What is the current fee for the Python Full-Stack Mastery course?"** -> show Gemini replying with **`INR 19,500`**.
 - **Narration:**
-  > "Inside the JWT-protected Admin Console, all metrics come straight from SQL queries — zero fake leads or logs. We can inspect the exact conversation linked to our new lead, manage follow-up tasks, export CSVs, and edit the knowledge base live. As you can see, updating a knowledge entry immediately updates the AI assistant's answers with zero code changes."
+  > "Inside the JWT-protected Admin Console, every metric and chart is driven by live PostgreSQL queries. We can inspect full lead details, review the exact AI conversation linked to the lead, mark follow-up tasks completed, export CSVs, and verify every automation execution in the audit log.  
+  > Best of all, when I update the Python course fee in the Knowledge Base and immediately ask the chatbot again on the public site, Gemini answers with the updated fee in real time—no code changes or redeployment required."
 
 ---
 
-## Segment 6: Closing & Deployment Readiness (5:45 – 6:15)
-- **Visual:** Briefly show `render.yaml`, `frontend/vercel.json`, and terminal running `pytest -v` (`8 passed`).
+## Segment 6: Testing, Security & Closing (5:50 – 6:20)
+
+- **Screen Action:**
+  - Show terminal with `pytest -v` (`11 passed`) and/or `docs/production-verification-report.md`, then end on the live Vercel homepage.
 - **Narration:**
-  > "All core backend flows are covered by automated pytest tests, the frontend compiles cleanly with TypeScript and Vite, and the repository is ready for Vercel, Render, and Supabase deployment. Thank you for watching!"
+  > "To wrap up: all 11 backend tests pass, the frontend builds cleanly with TypeScript and Vite, API keys and JWT secrets remain strictly server-side, and the full stack is live across Vercel, Render, and Supabase PostgreSQL. Thank you for watching!"
