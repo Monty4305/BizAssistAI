@@ -67,14 +67,14 @@ This guide explains the key architectural decisions and code paths in BizAssist 
 ### 9. What happens if Gemini fails or `GEMINI_API_KEY` is missing?
 - **Missing key**: `ai_service.py` raises HTTP `503` with `code: "AI_NOT_CONFIGURED"` and a clear explanation. It **never** silently substitutes canned fake answers.
 - **Quota exceeded (`429` / `RESOURCE_EXHAUSTED`)**: Caught from `google.genai.errors.APIError` and mapped to HTTP `429 AI_QUOTA_EXCEEDED`.
-- **Timeouts / upstream errors**: Configured via `HttpOptions(timeout=25000)` and mapped to HTTP `504 AI_TIMEOUT` or `502 AI_UPSTREAM_ERROR`.
+- **Timeouts / upstream errors**: Configured via `HttpOptions(timeout=25000)` with a single automatic retry on transient `500`/`503` upstream spikes, and mapped to HTTP `503 AI_TEMPORARILY_UNAVAILABLE`, `504 AI_TIMEOUT`, or `502 AI_UPSTREAM_ERROR`. Database exceptions are caught globally via a `SQLAlchemyError` handler in `app/main.py` so connection strings are never exposed.
 - On the frontend, the chatbot displays the error banner and still keeps the "Request Callback" form available so a visitor can submit an enquiry directly.
 
 ---
 
 ### 10. How does deployment work?
-- **Database**: Supabase PostgreSQL (`DATABASE_URL` normalized to `postgresql+psycopg://` in `app/config.py`), schema applied via `alembic upgrade head`.
-- **Backend**: Render Web Service using `render.yaml` (`rootDir: backend`, build runs `pip install` + `alembic upgrade head`, start runs `uvicorn app.main:app`, health check on `/api/health`, CORS restricted to `FRONTEND_URL`).
+- **Database**: Supabase PostgreSQL (`DATABASE_URL` via IPv4-compatible Session Pooler on port `5432`, normalized to `postgresql+psycopg://` in `app/config.py`), schema applied idempotently via `alembic upgrade head`.
+- **Backend**: Render Free-tier Web Service using `render.yaml` (`plan: free`, `rootDir: backend`, build runs `pip install -r requirements.txt && pip check && alembic upgrade head`, start runs `uvicorn app.main:app`, health check on `/api/health`, CORS restricted to `FRONTEND_URL`). `requirements.txt` uses PEP 508 platform markers so Linux production installs patched `cryptography>=51.0.0,<52.0.0` while preserving local Windows compatibility.
 - **Frontend**: Vercel static Vite build (`rootDir: frontend`, `npm run build`, `vercel.json` SPA rewrite so React Router `/admin/*` paths work on refresh).
 
 ---

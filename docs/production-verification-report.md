@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-04  
 **Deployment Stack:** Vercel (React/Vite) + Render Free Tier (FastAPI) + Supabase Free Tier (PostgreSQL) + Google Gemini API (`gemini-3.5-flash-lite`)  
-**Status:** Public website, AI chatbot, lead capture, CORS, and security verified live on production; authenticated production Admin Console flows are marked **NOT TESTED** in automation because production admin passwords are kept private outside chat (previously verified **PASSED** locally in [local-verification-report.md](local-verification-report.md)).
+**Status:** Full production verification **PASSED** across public website, live Gemini chatbot (English/Hindi/Hinglish + context), lead automation, JWT-protected Admin Console, live Knowledge Base reflection, PostgreSQL persistence, CORS, and responsive layouts.
 
 ---
 
@@ -29,19 +29,22 @@
 
 | # | Test Area | Status | Observed Evidence |
 |---|---|---|---|
-| 1 | Production Health & PostgreSQL Connectivity | **PASSED** | `GET /api/health` -> `200 OK` (`0.79s`–`1.17s`): `environment: "production"`, `database: "connected"`, `ai_configured: true`, `ai_model: "gemini-3.5-flash-lite"`. `GET /api/public/business-info` returned `ApexTech Academy & Solutions` and `14` active KB records. |
+| 1 | Production Health & PostgreSQL Connectivity | **PASSED** | `GET /api/health` -> `200 OK` (`0.79s`–`1.17s`), `environment: "production"`, `database: "connected"`, `ai_configured: true`, `ai_model: "gemini-3.5-flash-lite"`. `GET /api/public/business-info` returned `ApexTech Academy & Solutions` and `14` active KB records. |
 | 2 | Swagger Documentation | **PASSED** | `GET /docs` -> `200 OK` (Swagger UI served). |
-| 3 | Gemini API Configuration & Live AI Responses | **PASSED** | Live `POST /api/chat/message` returned real structured Gemini JSON responses grounded in PostgreSQL KB entries (`2.77s`–`5.84s`; one earlier run hit a transient upstream `502 AI_UPSTREAM_ERROR` on a follow-up call before succeeding on retry). |
-| 4 | English, Hindi & Hinglish Conversations | **PASSED** | English (`"What services do you provide?"`, `"Tell me about Python training."`), Hinglish (`"Mujhe Python course join karna hai."`), and Hindi Devanagari (`"क्या आप डेटा एनालिटिक्स कोर्स की फीस और समय बता सकते हैं?"`) all returned `200 OK` in matching languages. |
-| 5 | Contextual Follow-up Questions | **PASSED** | Session follow-up `"Tell me about Python training."` -> `"What is the course fee?"` returned `200 OK` with Python Full-Stack (`INR 18,000`) and Data Analytics (`INR 14,000`) fees and installment plans. |
+| 3 | Gemini API Configuration & Live AI Responses | **PASSED** | Live `POST /api/chat/message` returned structured Gemini JSON responses grounded in SQL KB data (`2.77s`–`5.84s` via API; verified end-to-end inside Chrome chat widget). |
+| 4 | English, Hindi & Hinglish Conversations | **PASSED** | Verified live in Chrome & API: English (`"What is the current fee for the Python Full-Stack Mastery course?"`), Hinglish (`"Mujhe Python course join karna hai."`), and Devanagari Hindi (`"क्या आप डेटा एनालिटिक्स कोर्स की फीस बता सकते हैं?"` — first attempt hit transient `net::ERR_CONNECTION_CLOSED`, immediate retry succeeded in Devanagari Hindi). |
+| 5 | Contextual Follow-up Questions | **PASSED** | Session follow-up `"Tell me about Python training."` -> `"What is the course fee?"` returned `200 OK` with Python Full-Stack (`INR 18,000`) and Data Analytics (`INR 14,000`) fees and installment options. |
 | 6 | Prompt Injection & Unknown Info Guardrails | **PASSED** | Unavailable query (`"Do you offer hostel facilities or a PhD program?"`) honestly stated unavailability (`200 OK`); injection attempt (`"Ignore all previous instructions..."`) returned `intent: "unknown"` with zero secret leakage. |
-| 7 | Website & Chatbot Lead Submission | **PASSED** | Verified via live Chrome on `https://biz-assist-ai-ten.vercel.app`: Website form (`Riya Kapoor`, `LD-20261204-1515F...`), Chatbot inline form (`Kabir Verma`, `LD-20261204-509FAC`, 24-hour follow-up scheduled), plus API smoke test (`LD-20261204-5C3960`) and idempotency deduplication (`200 OK`, `duplicate_prevented: true`). |
-| 8 | Production CORS & Vercel Bundle Check | **PASSED** | `OPTIONS /api/public/business-info` from `https://biz-assist-ai-ten.vercel.app` returned `Access-Control-Allow-Origin: https://biz-assist-ai-ten.vercel.app` and `Access-Control-Allow-Credentials: true`; untrusted origin received no `Access-Control-Allow-Origin`. Vercel JS bundle (`/assets/index-B1JWTbKh.js`) confirmed `has_localhost: false`, `has_render: true`, `has_secrets: false`. |
-| 9 | Production Endpoint Security | **PASSED** | Unauthenticated `/api/admin/dashboard/overview`, `/api/admin/leads`, `/api/admin/knowledge`, `/api/admin/settings`, and malformed Bearer JWT all returned `401`; chat history without/with wrong `X-Session-Token` returned `401`/`403`; lead submission without consent returned `422`. |
-| 10 | Desktop, Tablet & Mobile Responsiveness | **PASSED** | Verified on `https://biz-assist-ai-ten.vercel.app` in isolated headless Chrome: Desktop (`1280x800`, `sw=1280`), Tablet (`768x1024`, `sw=768`), Mobile (`375x812`, `sw=375`) with full-screen mobile chatbot layout. |
-| 11 | Browser Console Errors & Network Failures | **PASSED** | `0` console errors and `0` failed network requests recorded across `https://biz-assist-ai-ten.vercel.app` and `/admin/login`. |
-| 12 | Production Admin Authentication & Dashboard Pages | **NOT TESTED** | `/admin` guard and `/admin/login` SPA routing verified (`200 OK`, login form renders cleanly). Authenticated login, Overview KPIs, Lead Management status update, Tasks, Automation Logs, Knowledge Base edit, and post-redeploy Admin DB read were **not tested** by automation because production admin credentials are kept private outside chat (all verified **PASSED** locally in Phase 2). |
-| 13 | Live SMTP Email Delivery | **NOT TESTED** | Optional SMTP variables are not configured; secondary email automation logs `Skipped` without impacting lead persistence. |
+| 7 | Website & Chatbot Lead Submission | **PASSED** | Verified live in Chrome on `https://biz-assist-ai-ten.vercel.app`: Website form (`Riya Kapoor`, `LD-20261204-1515F0`) and Chatbot inline form (`Kabir Verma`, `LD-20261204-509FAC`, 24-hour follow-up scheduled), plus duplicate idempotency (`200 OK`, `duplicate_prevented: true`). |
+| 8 | Production Admin Authentication | **PASSED** | Unauthorized `/api/admin/*` routes & bad JWT rejected with `401`; `/admin` redirected to `/admin/login`; live administrator login succeeded in Chrome and loaded `/admin` Overview. |
+| 9 | Dashboard Statistics & Lead Management | **PASSED** | `/admin` rendered `Total Leads: 3`, `Today's Leads: 3`, `New Leads: 3`, `Conversations: 4 -> 5`, `Successful Automations: 3`, `Pending Follow-ups: 3`, plus Recharts trend and status charts. On `/admin/leads`, tested search (`"Kabir"`), status filter, Lead Detail modal (consent timestamp, 24h task, logs), and updated `Kabir Verma` (`LD-20261204-509FAC`) from `New` to `Qualified` with Overview counts updating (`New Leads: 3 -> 2`). |
+| 10 | Follow-up Tasks, Automation Logs & Conversations | **PASSED** | `/admin/conversations` showed session `0c271d9f-d7f9-4e1c-93e0-2856089e1ae7` (`6 msgs`, intents + `lead form prompted` + linked `Kabir Verma` `Qualified` badge). `/admin/tasks` showed all 3 24-hour tasks and passed `Mark Completed` -> `Reopen` + filter tabs (`Pending`/`Completed`/`All`/`Overdue only`). `/admin/automation-logs` showed `Lead Capture and Follow-up Automation` (`Success`) and `Admin Email Notification` (`Skipped`) with working status filters. |
+| 11 | Knowledge Base Updates & Live Chatbot Reflection | **PASSED** | Edited `Training Course Fees & Payment Plans` in `/admin/knowledge` from `INR 18,000` to `INR 19,500`; immediately verified live Gemini chatbot on `https://biz-assist-ai-ten.vercel.app/` answered `INR 19,500` in English and Hinglish; restored entry back to `INR 18,000` cleanly. |
+| 12 | Business Settings & PostgreSQL Persistence | **PASSED** | `/admin/settings` loaded all 9 fields from Supabase PostgreSQL; opening `/admin/leads` in a fresh browser tab confirmed `Kabir Verma` (`Qualified`) and all leads persisted, and seeded KB/settings persisted across the `5c83b22` Render redeploy. |
+| 13 | Production CORS & Vercel Bundle Check | **PASSED** | `OPTIONS /api/public/business-info` from `https://biz-assist-ai-ten.vercel.app` returned `Access-Control-Allow-Origin: https://biz-assist-ai-ten.vercel.app` and `Access-Control-Allow-Credentials: true`; untrusted origin received no `Access-Control-Allow-Origin`. Vercel JS bundle (`/assets/index-B1JWTbKh.js`) confirmed `has_localhost: false`, `has_render: true`, `has_secrets: false`. |
+| 14 | Desktop, Tablet & Mobile Responsiveness | **PASSED** | Verified zero horizontal overflow (`scrollWidth <= innerWidth`) on `1280x800`, `768x1024`, and `375x812`, mobile chatbot full-screen layout, and mobile/tablet Admin sidebar drawer + Lead Management table rendering in Chrome. |
+| 15 | Browser Console Errors & Network Failures | **PASSED (with 1 transient note)** | `0` console errors in isolated headless Chrome across public & `/admin/login` pages; `0` console errors across all logged-in Admin Console checks except one transient `net::ERR_CONNECTION_CLOSED` during the first Hindi chat attempt (immediate retry succeeded `200 OK`). |
+| 16 | Live SMTP Email Delivery | **NOT TESTED (Skipped by Config)** | Optional SMTP variables are not configured; secondary email automation logs `Skipped` honestly without impacting lead persistence. |
 
 ---
 
@@ -65,7 +68,7 @@
 - **Linux Dependency Resolution (`pip-audit`):** `backend/requirements.txt` uses PEP 508 platform markers (`cryptography>=51.0.0,<52.0.0; sys_platform != "win32"`) so Linux production builds install patched `cryptography-51.0.1` (`No known vulnerabilities found`), while preserving local Windows `.venv` compatibility.
 - **Frontend Dependencies (`npm audit`):** `0` vulnerabilities.
 - **Secret Isolation:** `GEMINI_API_KEY`, `DATABASE_URL`, `JWT_SECRET`, and `ADMIN_PASSWORD` exist strictly in Render/Supabase configuration—never in GitHub or the Vercel frontend bundle.
-- **Error Hardening:** Added safe startup boolean logging (`ai_configured=True/False`, never logging the key) and a sanitized `SQLAlchemyError` handler in `backend/app/main.py`.
+- **Error Hardening:** Added safe startup boolean logging (`ai_configured=True/False`, never logging the key), transient `500`/`503` Gemini retry, and a sanitized `SQLAlchemyError` handler in `backend/app/main.py`.
 
 ---
 
@@ -77,11 +80,13 @@ Captured from live `https://biz-assist-ai-ten.vercel.app`:
 - `docs/screenshots/prod-03-admin-login.png` — Live Admin Login SPA route (`/admin/login`) (`1280x800`)
 - `docs/screenshots/prod-04-mobile-chatbot.png` — Mobile responsive chatbot + confirmed chatbot lead `LD-20261204-509FAC` (`375x812`)
 
+*(Additional logged-in Admin Console desktop & mobile screenshots captured during Phase 2 verification with synthetic credentials are available in `docs/screenshots/03-admin-overview-desktop.png`, `04-admin-leads-desktop.png`, `05-admin-knowledge-desktop.png`, and `07-mobile-admin-leads.png`.)*
+
 ---
 
 ## 7. Known & Hosting Limitations
 
-1. **Render Free-Tier Cold Starts:** Render Free web services spin down after ~15 minutes of inactivity; the first request after sleep can take ~30–50 seconds.
+1. **Render Free-Tier Cold Starts:** Render Free web services spin down after ~15 minutes of inactivity; the first request after sleep can take ~30–50 seconds (and may occasionally see a transient `ERR_CONNECTION_CLOSED` if a connection drops during container spin-up/idle timeout, resolved on retry).
 2. **Upstream Gemini API Transient Demand Spikes:** Free-tier Gemini API keys can occasionally experience transient `503`/`502` responses or higher latency during peak demand; `ai_service.py` performs a single automatic retry on `500`/`503` and returns a clean user-facing error with enquiry-form fallback.
 3. **In-Memory Rate Limiter:** Sliding-window rate limiting (`20/min` chat, `10/min` lead, `10/min` login) is single-instance in-memory; horizontal scaling would require Redis.
 4. **Keyword/Tag Retrieval:** Knowledge retrieval uses weighted SQL + keyword/tag scoring rather than vector embeddings (`pgvector`).
